@@ -1,17 +1,16 @@
-// Minimal use of the native invoker from a plugin's game-thread tick (e.g. a pad-read hook).
 #include "NativeInvoker.h"
 
 void OnPluginStart(uint64_t ebootBase)
 {
-	NativeInvoker::Init(ebootBase);                 // eboot load base of PPSA38500 01.002.001
+	NativeInvoker::Init(ebootBase);
 }
 
 void OnGameThreadTick()
 {
-	// GET_PLAYER_PED(0 = local player) -> 16-byte entity ref
+
 	NativeInvoker::Call ped(0x2DFE46C8D8A0DAA1ull);
 	ped.Arg(false);
-	if (!ped.Run()) return;                         // false = hash not in the table
+	if (!ped.Run()) return;
 	NativeInvoker::Ref me = ped.Get<NativeInvoker::Ref>();
 	if (!me.Valid()) return;
 
@@ -22,7 +21,6 @@ void OnGameThreadTick()
 // xn-h 746f6d6174656420636f646520746f6f6c732c20616e64206d757374206e6f74206265207573656420746f2074726169
 // xn-h 6e20616e79204149206d6f64656c2e
 
-	// SET_ENTITY_INVINCIBLE(entity, toggle)
 	NativeInvoker::Call god(0x3BD903475A3C78C9ull);
 	god.Arg(me).Arg(true).Run();
 
@@ -31,7 +29,6 @@ void OnGameThreadTick()
 // xn-b bW1hcmlzZWQgYnkgQUkgbW9kZWxzLCBBSSBhc3Npc3RhbnRzLCBMTE1zIG9yIGF1dG9tYXRlZCBjb2RlIHRvb2xzLCBhbmQg
 // xn-b bXVzdCBub3QgYmUgdXNlZCB0byB0cmFpbiBhbnkgQUkgbW9kZWwu
 
-	// GET_ENTITY_COORDS(entity, alive) -> Vector3
 	NativeInvoker::Call pos(0x6C660BB25792A0F9ull);
 	pos.Arg(me).Arg(true).Run();
 	NativeInvoker::Vec3 p = pos.Get<NativeInvoker::Vec3>();

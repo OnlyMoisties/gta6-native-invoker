@@ -5,10 +5,6 @@
 #include <stdint.h>
 #include <string.h>
 
-// Calls script natives by their 64-bit hash. The hash -> handler table (NativeTable.h) is built
-// offline from the eboot (code is execute-only, so stubs can't be scanned at runtime).
-// Game thread only. Entity arguments / results are 16-byte refs (two 8-byte slots).
-
 namespace NativeInvoker {
 
 struct Ref { uint64_t lo, hi; bool Valid() const { return lo || hi; } };
@@ -34,7 +30,7 @@ public:
 	Call& Arg(float v)     { uint64_t s = 0; memcpy(&s, &v, 4); return Arg(s); }
 	Call& Arg(const Ref& r)  { if (m_n + 2 <= 32) { m_args[m_n++] = r.lo; m_args[m_n++] = r.hi; } return *this; }
 	Call& Arg(const Vec3& v) { if (m_n + 2 <= 32) { memcpy(&m_args[m_n], &v, 16); m_n += 2; } return *this; }
-	bool Run();                                    // false if the native isn't in the table
+	bool Run();
 	template <typename T> T Get() const { T out{}; memcpy(&out, m_ret, sizeof(T)); return out; }
 private:
 	uint64_t m_hash;

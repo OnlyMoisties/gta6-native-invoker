@@ -1,7 +1,6 @@
 #pragma once
 #include <stdint.h>
 
-// native hash -> handler (static address), sorted by hash
 struct NativeEntry { uint64_t hash; uint32_t handler; };
 static const int kNativeCount = 6472;
 static const NativeEntry kNatives[kNativeCount] = {

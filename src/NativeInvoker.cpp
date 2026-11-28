@@ -3,7 +3,7 @@
 
 #include "NativeInvoker.h"
 #include "NativeTable.h"
-// Optional logging: define NATIVE_INVOKER_LOG(fmt, ...) before building (e.g. to printf or a file log).
+
 #ifndef NATIVE_INVOKER_LOG
 #define NATIVE_INVOKER_LOG(...) ((void)0)
 #endif
@@ -14,13 +14,11 @@ namespace NativeInvoker {
 namespace {
 	uint64_t s_base = 0;
 
-	// script call context the handlers take: args, result, arg count (negative = "write your hash")
 	struct Context { uint64_t* args; void* ret; int32_t argc; uint32_t reserved; };
 	typedef void (*Handler_t)(Context*);
 
-	// script thread map: capacity u32 at +0, entries at +8: { u32 id, u32 pad, u64 thread }
 	const uint64_t kThreadMap = 0xE546310;
-	const uint32_t kThreadState = 0x34C;   // 7 = finished
+	const uint32_t kThreadState = 0x34C;
 
 	int Find(uint64_t hash)
 	{
@@ -63,8 +61,6 @@ namespace {
 		return nullptr;
 	}
 
-	// The calling thread's "current script" lives in a TLS holder at fs:0 - 384: { u64, u64 activeThread }.
-	// Natives that need a script context fail when it's empty, so borrow a running script for the call.
 	struct ScriptGuard {
 		uint64_t* holder = nullptr;
 		bool swapped = false;
